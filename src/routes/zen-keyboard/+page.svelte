@@ -20,6 +20,7 @@
   import { zenKeyboardStore } from '$stores/ZenKeyboardStore.svelte';
   import { setPageVisited } from '$stores/PageVisitStore.svelte';
   import type { InstrumentName } from '$core/types';
+  import { instrumentGroups, layoutOf, resolveInstrumentPick } from '$cmp/inputs/instrumentLayouts';
   import type {
     SettingInstrumentSettingsUpdate,
     SettingUpdate,
@@ -164,15 +165,27 @@
   function handleSettingChange(setting: SettingUpdate) {
     const { data } = setting;
     const previousInstrument = settings.instrument.value;
+    // The instrument picker reports a GROUP when the game has layout groups (NTE piano 36/21),
+    // which resolves against the layout in use so an instrument switch keeps the keys. The layout
+    // row reports a REAL instrument, and that must be taken verbatim - resolving it again would
+    // pull it back to the layout already in use and the layout pick would do nothing.
+    const groups = instrumentGroups(game.instruments.data, game.instruments.list);
+    const picked = data.value as string;
+    const nextValue =
+      setting.key === 'instrument'
+        ? game.instruments.data[picked]
+          ? picked
+          : resolveInstrumentPick(groups, picked, layoutOf(groups, previousInstrument))
+        : data.value;
     // @ts-expect-error SettingUpdateKey spans all 4 settings families; narrower here by design
-    settings[setting.key] = { ...settings[setting.key], value: data.value };
+    settings[setting.key] = { ...settings[setting.key], value: nextValue };
     if (setting.key === 'instrument') {
       //a setting belongs to the instrument that declared it (ADR-0018): ANOTHER instrument starts
       //on its own defaults, re-picking the same one keeps its Variant
-      if (data.value !== previousInstrument) {
+      if (nextValue !== previousInstrument) {
         settings.instrument = { ...settings.instrument, settings: {} };
       }
-      instrument = new Instrument(data.value as InstrumentName, settings.instrument.settings);
+      instrument = new Instrument(nextValue as InstrumentName, settings.instrument.settings);
     }
     if (setting.key === 'reverb') {
       AudioProvider.setReverb(data.value as boolean);
