@@ -3,8 +3,10 @@ import { execSync } from 'child_process';
 import { prepareGameStatic } from './gameStatic.js';
 
 const GAMES = {
+  Strinova: { id: 'strinova' },
   Sky: { id: 'sky' },
   Genshin: { id: 'genshin' },
+  NTE: { id: 'nte' },
 };
 const chosenApp = process.argv[2];
 const date = new Date();
@@ -15,8 +17,8 @@ const date = new Date();
 // set too, not only production builds.
 const SW_VERSION = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}_${date.getHours()}-${date.getMinutes()}`;
 
-if (!['Genshin', 'Sky'].includes(chosenApp)) {
-  console.error('Please specify an app name [Sky/Genshin]');
+if (!['Genshin', 'Sky', 'Strinova', 'NTE'].includes(chosenApp)) {
+  console.error('Please specify an app name [Sky/Genshin/Strinova/NTE]');
   process.exit(1);
 }
 

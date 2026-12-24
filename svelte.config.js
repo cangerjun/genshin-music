@@ -15,7 +15,7 @@ const gameId = discoveredGames.includes(process.env.PUBLIC_GAME)
   ? process.env.PUBLIC_GAME
   : 'genshin';
 const outDir = process.env.BUILD_PATH ?? 'build';
-// '' for production build:all; '/skyMusic' | '/genshinMusic' for *-no-root builds
+// '' for production build:all; '/sky' | '/genshin' | '/strinova' for *-no-root builds
 const basePath = process.env.PUBLIC_BASE_PATH ?? '';
 
 /** @type {import('@sveltejs/kit').Config} */

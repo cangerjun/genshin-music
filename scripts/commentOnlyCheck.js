@@ -9,7 +9,7 @@ import path from 'node:path';
 // diffs against it. See docs/superpowers/plans/2026-07-26-wave-1-style-guide-
 // and-comment-triage.md (Task 2) for why this exists and how it's used.
 
-const BUILD_DIR = './build/genshinMusic';
+const BUILD_DIR = './build/genshin';
 const SNAPSHOT_PATH = './.superpowers/sdd/build-hashes.json';
 
 // Both scripts/buildApp.js (PUBLIC_SW_VERSION) and svelte.config.js

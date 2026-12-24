@@ -3,8 +3,10 @@ import { execSync } from 'child_process';
 import { prepareGameStatic } from './gameStatic.js';
 
 const GAMES = {
-  Sky: { id: 'sky', outDir: 'skyMusic' },
-  Genshin: { id: 'genshin', outDir: 'genshinMusic' },
+  Sky: { id: 'sky', outDir: 'sky' },
+  Genshin: { id: 'genshin', outDir: 'genshin' },
+  Strinova: { id: 'strinova', outDir: 'strinova' },
+  NTE: { id: 'nte', outDir: 'nte' },
 };
 const chosenApp = process.argv[2];
 const date = new Date();
@@ -16,13 +18,13 @@ const SW_VERSION =
   process.env.PUBLIC_SW_VERSION ||
   `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}_${date.getHours()}-${date.getMinutes()}`;
 
-if (!['Genshin', 'Sky', 'All'].includes(chosenApp)) {
-  console.error('Please specify an app name [Sky / Genshin / All]');
+if (!['Genshin', 'Sky', 'Strinova', 'NTE', 'All'].includes(chosenApp)) {
+  console.error('Please specify an app name [Sky / Genshin / Strinova / NTE / All]');
   process.exit(1);
 }
 
 async function execute() {
-  const toBuild = chosenApp === 'All' ? ['Sky', 'Genshin'] : [chosenApp];
+  const toBuild = chosenApp === 'All' ? ['Sky', 'Genshin', 'Strinova', 'NTE'] : [chosenApp];
   try {
     for (const app of toBuild) {
       const { id, outDir } = GAMES[app];

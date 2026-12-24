@@ -43,7 +43,14 @@ export default defineConfig({
   // Golden-fixture suite (live since Phase 2; fixtures are ground truth — never regenerate).
   // jsdom's default UA is desktop — REQUIRED: settings fixtures were
   // captured with desktop defaults (see test/README.md).
-  resolve: { conditions: ['browser'] },
+  // `development|production` is Vite's special condition token, replaced by the active mode.
+  // It must stay in the list: setting conditions to only ['browser'] replaced Vite's defaults,
+  // so `$app/environment`'s `dev` (esm-env) resolved through its fallback - which reads
+  // `globalThis.process.env.NODE_ENV`, undefined in the browser - and was falsy during
+  // `vite dev`. That defeated serviceWorkerRegistration.ts's `!dev` guard: the dev server tried
+  // to register the unbundled src/service-worker.ts stub as a classic worker, failing with
+  // "ServiceWorker script evaluation failed" on every dev page load.
+  resolve: { conditions: ['module', 'browser', 'development|production'] },
   test: {
     environment: 'jsdom',
     setupFiles: ['./test/setup.ts'],

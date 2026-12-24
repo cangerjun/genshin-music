@@ -10,5 +10,11 @@
         "tauriDestinationUrl": "",
         "urgentMessage": "",
         "message": "Added backup warnings and tranparency to themes"
+    },
+    "strinova": {
+        "version": "1.0",
+        "tauriDestinationUrl": "",
+        "urgentMessage": "",
+        "message": "Strinova support is now available in this build."
     }
 }

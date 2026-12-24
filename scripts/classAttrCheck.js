@@ -15,7 +15,7 @@ import path from 'node:path';
 // whitespace-collapsing, or sorting tokens anywhere in this script would hide exactly the
 // bug it exists to catch.
 
-const BUILD_DIR = './build/genshinMusic';
+const BUILD_DIR = './build/genshin';
 const SNAPSHOT_PATH = './.superpowers/sdd/class-attr-snapshot.json';
 
 // Same rationale as scripts/commentOnlyCheck.js's FIXED_BUILD_ENV: scripts/buildApp.js
@@ -59,7 +59,7 @@ function extractClassAttributes(html) {
     .replace(/<!--[\s\S]*?-->/g, '');
 
   // This build has only ever emitted double-quoted class attributes (checked across every
-  // file under build/genshinMusic while writing this script). Fail loudly rather than
+  // file under build/genshin while writing this script). Fail loudly rather than
   // silently under-extracting if that ever stops being true: a checker that quietly skips
   // a quoting style it doesn't recognise is exactly the "cannot see it" failure this script
   // exists to avoid, and it would look identical to a clean pass.
