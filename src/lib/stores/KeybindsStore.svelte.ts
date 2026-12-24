@@ -40,6 +40,24 @@ function createAlias<T extends string>(
   return { name, holdable: isHoldable, description, alias: true } as const;
 }
 
+const PUNCTUATION_CODES: Record<string, string> = {
+  '-': 'Minus',
+  '=': 'Equal',
+  '[': 'BracketLeft',
+  ']': 'BracketRight',
+  ';': 'Semicolon',
+  "'": 'Quote',
+  '\\': 'Backslash',
+  enter: 'Enter',
+};
+
+function keyboardLabelToCode(label: string): string {
+  return (
+    PUNCTUATION_CODES[label.toLowerCase()] ??
+    (/^\d$/.test(label) ? `Digit${label}` : `Key${label.toUpperCase()}`)
+  );
+}
+
 const defaultShortcuts = {
   composer: {
     Space: createShortcut('toggle_play', false, 'toggle_play_description'),
@@ -108,11 +126,22 @@ const defaultShortcuts = {
     Escape: createShortcut('stop', false, 'stop_description'),
   },
   keyboard: Object.fromEntries(
-    // Default key row = the default instrument's Shape keyboard Label Set (ADR-0003;
-    // replaces the old game.layouts.defaultKeyboardKeys, which was that same data).
-    game.shapes[game.instruments.data[game.instruments.list[0]].shape].labels.keyboard.map(
-      (key) => [`Key${key}`, createShortcut(key, false)]
-    )
+    // Default key rows = the UNION of every instrument's Shape keyboard Label Set (ADR-0003;
+    // replaces the old game.layouts.defaultKeyboardKeys, which was that same data). A layout
+    // is its own instrument, and NTE ships two whose rows only partly overlap, so the page
+    // carries every label any layout can need — labels dedupe by name, since a shortcut IS
+    // its label. Each binds its real KeyboardEvent.code via keyboardLabelToCode: digits are
+    // `Digit<n>`, letters `Key<letter>`, and the punctuation/enter tail keys their physical
+    // codes (`Key-`, `Key[`, `Key;` are not real codes). Genshin's and sky's shapes ship
+    // letter-only label sets that are subsets of list[0]'s, so their union IS list[0]'s
+    // and the default page is unchanged for them.
+    [
+      ...new Set(
+        game.instruments.list.flatMap(
+          (name) => game.shapes[game.instruments.data[name].shape].labels.keyboard
+        )
+      ),
+    ].map((key) => [keyboardLabelToCode(key), createShortcut(key, false)])
   ),
 } as const satisfies Record<string, Record<string, Shortcut<string>>>;
 

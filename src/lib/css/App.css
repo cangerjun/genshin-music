@@ -110,13 +110,15 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* 怒独僧简谱字体 (jpfont-nds), SIL OFL 1.1 — see
+   https://www.nuduseng.com/jianpu/ . The numbered-notation glyphs are addressed
+   by printable ASCII keys; the mapping lives in ../games/jianpu.ts. */
 @font-face {
-  font-family: XVACLE;
-  src: url('./../assets/font/XVACLE-Regular.ttf') format('truetype');
+  font-family: jpfont-nds;
+  src: url('./../assets/font/jpfont-nds.otf') format('opentype');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  size-adjust: 120%;
 }
 
 /* Self-hosted Google Fonts Source Sans 3; license: ../assets/font/SourceSans3-OFL.txt. */
@@ -1314,10 +1316,35 @@ a {
   --jianpu-label-scale: 1.2;
 }
 
+/* ---- NTE (异环) per-game overrides (scoped via data-game on .theme-vars-root) ----
+   NTE keys should show nothing but a number on the plain circle: drop the
+   decorative Genshin ring border (.genshin-border) and the cr glyph (.svg-note),
+   and keep the jianpu figure a touch larger. Other games are unaffected.
+   The scale is set on .note-name itself, not on .jianpu-mode: NTE shows a plain
+   character whatever the note-name type is, so Note name / ABC / Do Re Mi /
+   keyboard layout all get the same size the jianpu figures use. */
+[data-game="nte"] .note-name {
+  --jianpu-label-scale: 3.0;
+}
+
+[data-game="nte"] .genshin-border,
+[data-game="nte"] .svg-note {
+  display: none;
+}
+
+/* With the glyph gone there is nothing above the number, so drop the absolute
+   bottom pin (.note-name is bottom:15% elsewhere) and let the .note flex
+   container centre it — the plain circle + centred figure reads as ①②③. */
+[data-game="nte"] .note-name {
+  position: static;
+  inset: auto;
+  margin: 0;
+}
+
 .jianpu-mode .note-name,
 .jianpu-mode .note-name-sky,
 .jianpu-mode .frame-note-s {
-  font-family: XVACLE, serif;
+  font-family: jpfont-nds, serif;
   font-weight: normal;
   line-height: 1.2;
 }

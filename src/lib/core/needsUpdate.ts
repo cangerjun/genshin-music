@@ -13,17 +13,23 @@ type AppUpdateSchema = {
 }
 type UpdateSchema = {
     Sky: AppUpdateSchema,
-    Genshin: AppUpdateSchema
+    Genshin: AppUpdateSchema,
+    strinova: AppUpdateSchema,
+    nte: AppUpdateSchema
 }
 
 export async function checkIfneedsUpdate() {
     try {
         await delay(2000)
         const appUpdate: UpdateSchema = await fetch(UPDATE_URL).then(r => r.json())
+        // The deployed updates.json only lists games that have shipped; a newer game (e.g. NTE)
+        // has no entry yet, so indexing blindly threw "Cannot read properties of undefined".
+        const update = appUpdate[APP_NAME]
+        if (!update) return
         const currentVersion = semverCoerce(APP_VERSION)
-        const latestVersion = semverCoerce(appUpdate[APP_NAME].version)
+        const latestVersion = semverCoerce(update.version)
         if (currentVersion && latestVersion && semverLt(currentVersion, latestVersion)) {
-            const {message, urgentMessage} = appUpdate[APP_NAME]
+            const {message, urgentMessage} = update
             if (message) {
                 // old blob branched here on `!IS_TAURI` (always true - the desktop/Tauri build is
                 // out of scope for this migration, spec §8) to pick between this web-close-tabs

@@ -210,6 +210,9 @@ export const i18n_en = {
       'Play Genshin Impact instruments in your browser. Learn songs, record your playing or compose your own music. Import MIDI files and export audio or sheets.',
     description_sky:
       'Play instruments from Sky: Children of the Light in your browser. Learn songs, record your playing or compose your own music. Import MIDI files and export audio or sheets.',
+    title_nte: 'NTE Music Nightly - Play and compose Neverness to Everness songs',
+    description_nte:
+      'Play Neverness to Everness instruments in your browser. Learn songs, record your playing or compose your own music. Import MIDI files and export audio or sheets.',
     // THE ABOUT TEXT at the bottom of the home page, one per game. It is MARKDOWN: keep the ##/###
     // headings, paragraph breaks and [text](/path) links (translate the text, never the /paths).
     // Only headings, paragraphs, lists, bold, italic, `code` and links are formatted.
@@ -280,6 +283,22 @@ export const i18n_en = {
       'On a computer. You can change the keybinds for the keyboard and the whole app on the [Keybinds](/keybinds) page. On a touch screen, tap the keys to play. The labels on notes can show note names, Do Re Mi, ABC, numbers, keyboard letters or PlayStation and Switch buttons.',
       '',
       ' You can change the pitch of an instrument, from C to B, it shifts all the notes up or down. Each layer in the Composer can have its own pitch setting.',
+    ].join('\n'),
+    // NTE: 3×12 = 36 keys in 12-TET (three chromatic octaves, top row highest).
+    about_nte: [
+      '## About {{APP_NAME}} Music Nightly',
+      '',
+      'This app lets you play instruments from Neverness to Everness in your browser, and compose or transcribe songs for them.',
+      '',
+      '### Instruments',
+      '',
+      'Available instruments: {{INSTRUMENTS}}.',
+      '',
+      'Instruments use a 3-row, 12-column (3×12 = 36-key) layout in 12-tone equal temperament, covering three full chromatic octaves. The top row is the highest octave, the middle row the middle octave, and the bottom row the lowest octave.',
+      '',
+      'On a computer you play with the keyboard. You can change the keybinds for the keyboard and the whole app on the [Keybinds](/keybinds) page. On a touch screen, tap the keys to play. The labels on notes can show note names, Do Re Mi, ABC, numbers, keyboard letters or PlayStation and Switch buttons.',
+      '',
+      'You can change the pitch of an instrument, from C to B; it shifts all the notes up or down. Each layer in the Composer can have its own pitch setting.',
     ].join('\n'),
   },
   menu: {
@@ -474,6 +493,8 @@ export const i18n_en = {
 
       zen_instrument: 'Instrument',
       zen_instrument_description: 'The main instrument of the keyboard',
+      layout: 'Layout',
+      layout_description: 'The keyboard layout of the instrument',
       zen_pitch: 'Pitch',
       zen_pitch_description: 'The pitch of the keyboard',
       zen_metronome_beats: 'Metronome beats',
@@ -617,6 +638,17 @@ export const i18n_en = {
       background_image: 'Background image (URL)',
       composer_background_image: 'Composer Background image (URL)',
       theme_name: 'Theme name',
+    },
+    default_theme_names: {
+      default: 'Default',
+      pink: 'Pink',
+      blue: 'Blue',
+      rainy_lullaby: 'Rainforest',
+      liyue: 'liyue',
+      hacker_theme: 'Hacker',
+      snowy_night: 'Snowy Night',
+      eons_of_time: 'The Masouleum of King Deshret',
+      sky_music: 'Sky Music',
     },
     opaque_performance_warning:
       'GIF backgrounds and opaque (transparent) colors could reduce performance',

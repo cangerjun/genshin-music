@@ -1,5 +1,6 @@
 import { i18n } from '$i18n/i18n';
 import { INSTRUMENTS_DATA } from '$core/legacyConfig';
+import { capitalize } from '$core/utils/Utilities';
 
 // Reactive counterpart to plain i18n.t/i18n.language - services (e.g. FileService) call those
 // directly and don't need reactivity. Components should use t/language from here instead: tick is
@@ -81,6 +82,31 @@ export function tInstrument(name: string): string {
 }
 
 /**
+ * Instrument group label: the locale's `instruments:groups.<id>` entry when present (games supply
+ * it through their i18n overrides), else the capitalized id ("piano" -> "Piano"). Groups only exist
+ * where instruments declare `group` metadata; a game without any never calls this.
+ */
+export function tInstrumentGroup(id: string): string {
+  void binding.tick;
+  const key = `instruments:groups.${id}`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- same narrowly scoped passthrough as `t` above
+  if (i18n.exists(key)) return i18n.t(key as any) as string;
+  return capitalize(id);
+}
+
+/**
+ * Layout label: the locale's `instruments:layouts.<id>` entry when present, else the raw id
+ * ("36"). Like tInstrumentGroup, the shipped game supplies the readable text via overrides.
+ */
+export function tInstrumentLayout(id: string): string {
+  void binding.tick;
+  const key = `instruments:layouts.${id}`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- same narrowly scoped passthrough as `t` above
+  if (i18n.exists(key)) return i18n.t(key as any) as string;
+  return id;
+}
+
+/**
  * Variant option label (ADR-0017): the locale's `instrument_variants:<instrument>.<option>`
  * entry when present, else the option's own config `label` (the displayName pattern, so a new
  * Variant needs zero locale edits), else the raw option id. Registry ids never hold '.' or ':',
@@ -95,4 +121,28 @@ export function tVariant(instrument: string, option: string): string {
     (setting) => setting.kind === 'variant'
   );
   return variant?.options.find((candidate) => candidate.id === option)?.label ?? option;
+}
+
+/**
+ * Default theme display name: the locale's `theme:default_theme_names.<id>` entry when present,
+ * else the theme's own `other.name` (English, so an untranslated locale shows what it always
+ * showed). Only the shipped defaults are translated - `editable` themes are user-created or
+ * imported, and their names are whatever the user typed, so those pass straight through.
+ *
+ * Keyed by theme id rather than by name so a user theme that happens to be called "Blue" does
+ * not get translated: the shipped ids live in core/theme/defaultThemes.ts, and the unnamed base
+ * theme (ThemeSettings, id null) maps to "default".
+ */
+export function tThemeName(theme: {
+  id: string | null;
+  editable: boolean;
+  other: { name: string };
+}): string {
+  void binding.tick;
+  if (theme.editable) return theme.other.name;
+  const id = (theme.id ?? 'default').toLowerCase().replace(/[\s-]+/g, '_');
+  const key = `theme:default_theme_names.${id}`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- same narrowly scoped passthrough as `t` above
+  if (i18n.exists(key)) return i18n.t(key as any) as string;
+  return theme.other.name;
 }

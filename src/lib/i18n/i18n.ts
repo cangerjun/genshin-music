@@ -1,6 +1,6 @@
 import i18next from 'i18next';
 import { i18n_en } from '$i18n/locales/en';
-import { IS_DEV } from '$core/legacyConfig';
+import { IS_DEV, GAME_I18N_OVERRIDES } from '$core/legacyConfig';
 import { I18nCacheInstance } from '$i18n/i18nCache';
 
 export type EngI18n = typeof i18n_en;
@@ -69,6 +69,41 @@ i18next.init({
 });
 export const i18n = i18next;
 
+// Game-conditional i18n overrides (game.json `i18n.overrides`): flat "ns:key" -> string.
+// Injected into i18next's resource store so both `t()` and `exists()` (used by tInstrument /
+// tVariant) resolve them — no change to the hot translation path. Applied on top of the
+// loaded locale so the game value wins; re-applied on every language switch.
+function applyGameOverrides(lng: AppLanguage) {
+  // Group overrides by namespace, building a nested object from dotted key paths (e.g.
+  // "settings:props.zen_instrument" -> ns "settings", { props: { zen_instrument: v } }) so a
+  // deep merge overwrites the existing locale leaf wherever it lives in the catalog.
+  const byNs = new Map<string, Record<string, unknown>>();
+  for (const [key, value] of Object.entries(GAME_I18N_OVERRIDES)) {
+    const colon = key.indexOf(':');
+    const ns = colon === -1 ? defaultNS : key.slice(0, colon);
+    const rest = colon === -1 ? key : key.slice(colon + 1);
+    const segments = rest.split('.');
+    let node = byNs.get(ns);
+    if (!node) {
+      node = {};
+      byNs.set(ns, node);
+    }
+    for (let i = 0; i < segments.length - 1; i++) {
+      const seg = segments[i];
+      if (typeof node[seg] !== 'object' || node[seg] === null) node[seg] = {};
+      node = node[seg] as Record<string, unknown>;
+    }
+    node[segments[segments.length - 1]] = value;
+  }
+  for (const [ns, bundle] of byNs) {
+    // deep=true merges into the existing catalog; overwrite=true lets the game value win.
+    // Emits 'added' on i18n.store, which the reactive binding ticks on.
+    i18next.addResourceBundle(lng, ns, bundle, true, true);
+  }
+}
+// 'en' is the initial/fallback language; its resources are set synchronously in init() above.
+applyGameOverrides('en');
+
 // KeyboardEvent.code -> English-key-label fallback map, used by KeyboardProvider.getTextOfCode()
 // and Instrument.svelte.ts's getNoteText() "Keyboard layout" branch whenever the Keyboard API's
 // layout map hasn't resolved (or is unavailable).
@@ -129,6 +164,7 @@ export function isLanguageLoaded(lang: AppLanguage) {
 
 export async function setI18nLanguage(i18nInstance: typeof i18n, lang: AppLanguage) {
   if (isLanguageLoaded(lang)) {
+    applyGameOverrides(lang);
     i18nInstance.changeLanguage(lang);
     return true;
   } else {
@@ -137,6 +173,7 @@ export async function setI18nLanguage(i18nInstance: typeof i18n, lang: AppLangua
     for (const key in locale) {
       i18next.addResourceBundle(lang, key, locale[key as keyof AppI18N]);
     }
+    applyGameOverrides(lang);
     i18nInstance.changeLanguage(lang);
     return true;
   }

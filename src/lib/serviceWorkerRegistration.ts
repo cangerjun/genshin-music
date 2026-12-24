@@ -78,7 +78,10 @@ function isLocalhost() {
 }
 
 function shouldRegister() {
-  return !dev && 'serviceWorker' in navigator;
+  // The Tauri desktop shell serves the same static build over its own protocol; a service
+  // worker there would cache against tauri:// and fight the bundled assets, so skip it.
+  const isTauri = '__TAURI_INTERNALS__' in window;
+  return !dev && !isTauri && 'serviceWorker' in navigator;
 }
 
 type Config = {

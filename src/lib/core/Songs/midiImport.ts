@@ -23,7 +23,7 @@
 //    The composer already refuses to author a hold on a non-sustaining layer
 //    (Composer.svelte handleNoteLongPress), so import was the only path producing spans
 //    nothing could play. Capability is read from instrument config, never from the game id.
-import {INSTRUMENTS, INSTRUMENTS_DATA, type Pitch, TEMPO_CHANGERS} from '$core/legacyConfig'
+import {INSTRUMENTS, INSTRUMENTS_DATA, MIDI_OCTAVE_SHIFT, type Pitch, TEMPO_CHANGERS} from '$core/legacyConfig'
 import {MidiNote, NoteColumn, type ColumnNote} from './SongClasses'
 import {
     addressableSpan,
@@ -99,7 +99,13 @@ function transformMidiNumber(
     globalOffset: number
 ): MidiNumberTransform {
     const pitchOffset = basepointOffset(group.pitch)
-    const gridNumber = midi - (group.localOffset ?? globalOffset) - pitchOffset
+    // The game's declared octave alignment (midi.octaveShift) enters HERE and nowhere else:
+    // it lifts the incoming number before fold/snap so the import lands on the octave band
+    // the game's source songs are written in (strinova: songs tuned for sky's higher base),
+    // while presets/shapes/grid — the note→key mapping — stay untouched. suggestOffset
+    // scores through this same transform, so its suggestion stays consistent with what the
+    // import will actually do, and the UI offset remains the user's fine-tune on top.
+    const gridNumber = midi + MIDI_OCTAVE_SHIFT * 12 - (group.localOffset ?? globalOffset) - pitchOffset
     const foldedGridNumber = foldNumberIntoRange(
         group.instrumentName,
         group.pitch,
